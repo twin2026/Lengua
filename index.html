@@ -133,7 +133,7 @@ $('show').addEventListener('click',()=>{const h=key.type==='password';key.type=h
 $('cpy').addEventListener('click',async()=>{if(!code.value.trim()){say('No hay texto cifrado para copiar.','err');return;}try{await navigator.clipboard.writeText(code.value);say('Copiado.','ok');}catch(e){code.select();say('Seleccionado: cópielo manualmente.');}});
 $('clr').addEventListener('click',()=>{plain.value='';code.value='';key.value='';key.type='password';$('show').textContent='Ver';say('Todo borrado de la pantalla.');});
 const q=new URLSearchParams(location.search);const inc=q.get('text')||q.get('title');if(inc){code.value=inc;history.replaceState(null,'',location.pathname);say('Mensaje recibido. Escriba la clave y pulse ←.','ok');}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 if(!(window.crypto&&crypto.subtle))say('Este navegador no permite cifrado seguro. Abra la página en Chrome, Safari o Firefox actualizados.','err');
 }
 </script>
