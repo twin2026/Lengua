@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lengua familiar cifrada</title>
+<meta name="theme-color" content="#d6331f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lengua">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101112);--ink:light-dark(#141414,#ecebe8);--mut:light-dark(#5d5d5d,#a3a3a0);--line:light-dark(#dcdcd8,#2c2d2f);--card:light-dark(#f6f5f2,#18191b);--seal:#d6331f;--sealink:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:16px}
+.lede{color:var(--mut);max-width:62ch;margin:12px 0 0}
+.top{border-top:6px solid var(--ink)}
+.tool{display:grid;gap:18px;margin-top:28px}
+.keyrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:end}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+input,textarea{width:100%;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+textarea{min-height:150px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+button{font:600 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:46px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--seal);border-color:var(--seal);color:var(--sealink)}
+button:disabled{opacity:.5;cursor:wait}
+.sheets{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);gap:0;align-items:stretch}
+.side{display:flex;flex-direction:column}
+.side textarea{flex:1;min-height:220px}
+.secret textarea{letter-spacing:.01em}
+.mid{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}
+.seal{width:58px;height:58px;border-radius:50%;background:var(--seal);display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.mid button{width:58px;padding:0;font-size:20px}
+.status{min-height:24px;font-size:14px;color:var(--mut)}
+.status.err{color:var(--seal);font-weight:600}
+.status.ok{color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.rules ol,.rules ul{margin:0;padding-left:1.2em}
+.rules li{margin-bottom:8px}
+.note{font-size:13px;color:var(--mut)}
+.alt{background:var(--card);border-top:1px solid var(--line)}
+@media(max-width:600px){.sheets{grid-template-columns:minmax(0,1fr)}.mid{flex-direction:row;padding:10px 0}.mid button{width:auto;padding:0 18px;font-size:15px}.keyrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.keyrow>div:first-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.seal.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<section class="band top"><div class="wrap">
+<h1>Lengua familiar cifrada</h1>
+<p class="lede">Escriba en español y obtenga un texto en un idioma inventado. Debajo de las palabras hay cifrado AES‑256: sin la clave familiar, ni una persona ni una IA puede recuperar el mensaje. Todo ocurre en este dispositivo; nada se envía a ningún servidor.</p>
+
+<div class="tool">
+  <div class="keyrow">
+    <div><label for="key">Clave familiar</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="La frase que solo conoce la familia"></div>
+    <button id="show" type="button">Ver</button>
+    <button id="gen" type="button">Generar clave</button>
+  </div>
+  <div class="sheets">
+    <div class="side"><label for="plain">Español (texto claro)</label><textarea id="plain" placeholder="Escriba aquí el mensaje…"></textarea></div>
+    <div class="mid">
+      <div class="seal" id="seal" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+      <button id="enc" class="main" type="button" title="Cifrar" aria-label="Cifrar">→</button>
+      <button id="dec" type="button" title="Descifrar" aria-label="Descifrar">←</button>
+    </div>
+    <div class="side secret"><label for="code">Lengua familiar (texto cifrado)</label><textarea id="code" spellcheck="false" placeholder="Pegue aquí un mensaje recibido…"></textarea></div>
+  </div>
+  <div class="status" id="st" role="status"></div>
+  <div class="actions">
+    <button id="cpy" type="button">Copiar texto cifrado</button>
+    <button id="clr" type="button">Borrar todo</button>
+  </div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap rules">
+<div>
+<h2>Cómo usarla</h2>
+<ol>
+<li>Pulse <b>Generar clave</b> una sola vez. Apréndanla en familia, en persona, y anótenla solo en papel.</li>
+<li>Para enviar: escriba el mensaje, pulse <b>→</b> y copie el texto cifrado a WhatsApp, correo o SMS.</li>
+<li>Para leer: pegue el texto recibido a la derecha y pulse <b>←</b>. En Android también puede compartir el mensaje desde WhatsApp directo a Lengua.</li>
+<li>Cada vez que cifre el mismo mensaje sale distinto. Es normal y es parte de la seguridad.</li>
+</ol>
+</div>
+<div>
+<h2>Reglas de oro</h2>
+<ul>
+<li><b>La clave nunca se escribe en un teléfono</b>, ni en chats, notas o correos. Tampoco se la dé a una IA, incluido Claude.</li>
+<li><b>Cifre en un dispositivo limpio</b>, sin asistentes ni agentes que vean la pantalla o el teclado. El cifrado protege el mensaje en tránsito, no lo que se ve mientras se escribe.</li>
+<li>Si la clave se filtra, generen una nueva y dejen de usar la anterior.</li>
+<li>La seguridad depende de la clave, no de las palabras raras. El idioma solo hace que el texto parezca una lengua.</li>
+</ul>
+</div>
+<div>
+<h2>Qué tiene por dentro</h2>
+<p>AES‑256‑GCM (detecta cualquier alteración del mensaje), clave derivada con PBKDF2‑SHA‑256 a 600 000 iteraciones, sal e IV aleatorios en cada mensaje. Cada byte cifrado se escribe como una de 256 palabras inventadas.</p>
+<p class="note">Una clave generada aquí tiene unos 84 bits de entropía: con la tecnología actual no se puede adivinar por fuerza bruta. Una clave inventada por personas (fechas, nombres) es mucho más débil.</p>
+<p class="note">Instálela en la pantalla de inicio (iPhone: Compartir → Agregar a inicio; Android: menú ⋮ → Instalar app). Después funciona sin internet.</p>
+</div>
+</div></section>
+
+<script id="core">
+const A=['ka','lo','mi','ru','te','sa','no','vi','du','pe','fa','zo','ri','bu','ne','go'];
+const B=['ra','len','tu','mos','ki','dan','sel','po','nir','vo','tam','el','sun','ko','ia','bes'];
+const WORDS=[];for(let i=0;i<256;i++)WORDS.push(A[i>>4]+B[i&15]);
+const IDX=new Map(WORDS.map((w,i)=>[w,i]));
+const ITER=600000,VER=1;
+function toWords(bytes){const out=[];let s=[];for(let i=0;i<bytes.length;i++){let w=WORDS[bytes[i]];if(s.length===0)w=w[0].toUpperCase()+w.slice(1);s.push(w);const n=5+(bytes[i]%5);if(s.length>=n||i===bytes.length-1){out.push(s.join(' ')+'.');s=[];}}return out.join(' ');}
+function fromWords(text){const t=text.toLowerCase().replace(/[^a-z\s]/g,' ').trim().split(/\s+/).filter(Boolean);const b=new Uint8Array(t.length);for(let i=0;i<t.length;i++){const v=IDX.get(t[i]);if(v===undefined)throw new Error('Palabra desconocida: "'+t[i]+'"');b[i]=v;}return b;}
+async function deriveKey(pass,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass.normalize('NFC')),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function encryptText(pass,msg){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const key=await deriveKey(pass,salt);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new Uint8Array([VER])},key,new TextEncoder().encode(msg)));const all=new Uint8Array(1+16+12+ct.length);all[0]=VER;all.set(salt,1);all.set(iv,17);all.set(ct,29);return toWords(all);}
+async function decryptText(pass,text){const b=fromWords(text);if(b.length<29+16)throw new Error('El texto está incompleto.');if(b[0]!==VER)throw new Error('Versión de mensaje no reconocida.');const key=await deriveKey(pass,b.slice(1,17));try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(17,29),additionalData:new Uint8Array([VER])},key,b.slice(29));return new TextDecoder().decode(pt);}catch(e){throw new Error('Clave incorrecta o mensaje alterado.');}}
+function genPass(){const r=crypto.getRandomValues(new Uint16Array(7));return Array.from(r,v=>{v&=4095;return A[v>>8]+A[(v>>4)&15]+A[v&15];}).join(' ');}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const key=$('key'),plain=$('plain'),code=$('code'),st=$('st'),seal=$('seal');
+const say=(m,c)=>{st.textContent=m;st.className='status'+(c?' '+c:'');};
+const busy=on=>{for(const b of document.querySelectorAll('button'))b.disabled=on;seal.classList.toggle('spin',on);};
+const need=()=>{if(!key.value.trim()){say('Primero escriba la clave familiar.','err');key.focus();return false;}return true;};
+$('enc').addEventListener('click',async()=>{if(!need())return;if(!plain.value.trim()){say('Escriba un mensaje para cifrar.','err');return;}busy(true);say('Cifrando…');try{code.value=await encryptText(key.value,plain.value);say('Listo. Copie el texto de la derecha y envíelo.','ok');}catch(e){say('No se pudo cifrar: '+e.message,'err');}busy(false);});
+$('dec').addEventListener('click',async()=>{if(!need())return;if(!code.value.trim()){say('Pegue el mensaje cifrado a la derecha.','err');return;}busy(true);say('Descifrando…');try{plain.value=await decryptText(key.value,code.value);say('Mensaje descifrado y verificado: nadie lo alteró.','ok');}catch(e){say(e.message,'err');}busy(false);});
+$('gen').addEventListener('click',()=>{key.value=genPass();key.type='text';$('show').textContent='Ocultar';say('Clave nueva generada. Apréndanla en persona y luego pulse Ocultar.','ok');});
+$('show').addEventListener('click',()=>{const h=key.type==='password';key.type=h?'text':'password';$('show').textContent=h?'Ocultar':'Ver';});
+$('cpy').addEventListener('click',async()=>{if(!code.value.trim()){say('No hay texto cifrado para copiar.','err');return;}try{await navigator.clipboard.writeText(code.value);say('Copiado.','ok');}catch(e){code.select();say('Seleccionado: cópielo manualmente.');}});
+$('clr').addEventListener('click',()=>{plain.value='';code.value='';key.value='';key.type='password';$('show').textContent='Ver';say('Todo borrado de la pantalla.');});
+const q=new URLSearchParams(location.search);const inc=q.get('text')||q.get('title');if(inc){code.value=inc;history.replaceState(null,'',location.pathname);say('Mensaje recibido. Escriba la clave y pulse ←.','ok');}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!(window.crypto&&crypto.subtle))say('Este navegador no permite cifrado seguro. Abra la página en Chrome, Safari o Firefox actualizados.','err');
+}
+</script>
+</body>
+</html>
