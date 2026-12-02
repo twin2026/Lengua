@@ -1,5 +1,5 @@
-# Lengua familiar cifrada
+# Lengua cifrada
 
-App web instalable (PWA) para cifrar mensajes familiares con AES-256-GCM (PBKDF2-SHA-256, 600 000 iteraciones). El texto cifrado se escribe como palabras de un idioma inventado.
+App web instalable (PWA) para cifrar mensajes privados con AES-256-GCM (PBKDF2-SHA-256, 600 000 iteraciones). El texto cifrado se escribe como palabras de un idioma inventado.
 
-Todo ocurre en el dispositivo: no hay servidor, no hay analítica, no se envía nada. La clave familiar nunca se guarda ni se sube a este repositorio.
+Todo ocurre en el dispositivo: no hay servidor, no hay analítica, no se envía nada. La clave nunca se guarda ni se sube a este repositorio.

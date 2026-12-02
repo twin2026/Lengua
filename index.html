@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lengua familiar cifrada</title>
+<title>Lengua cifrada</title>
 <meta name="theme-color" content="#d6331f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lengua">
@@ -53,12 +53,12 @@ button:disabled{opacity:.5;cursor:wait}
 </head>
 <body>
 <section class="band top"><div class="wrap">
-<h1>Lengua familiar cifrada</h1>
-<p class="lede">Escriba en español y obtenga un texto en un idioma inventado. Debajo de las palabras hay cifrado AES‑256: sin la clave familiar, ni una persona ni una IA puede recuperar el mensaje. Todo ocurre en este dispositivo; nada se envía a ningún servidor.</p>
+<h1>Lengua cifrada</h1>
+<p class="lede">Escriba en español y obtenga un texto en un idioma inventado. Debajo de las palabras hay cifrado AES‑256: sin la clave, ni una persona ni una IA puede recuperar el mensaje. Todo ocurre en este dispositivo; nada se envía a ningún servidor.</p>
 
 <div class="tool">
   <div class="keyrow">
-    <div><label for="key">Clave familiar</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="La frase que solo conoce la familia"></div>
+    <div><label for="key">Clave</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Su frase secreta"></div>
     <button id="show" type="button">Ver</button>
     <button id="gen" type="button">Generar clave</button>
   </div>
@@ -69,7 +69,7 @@ button:disabled{opacity:.5;cursor:wait}
       <button id="enc" class="main" type="button" title="Cifrar" aria-label="Cifrar">→</button>
       <button id="dec" type="button" title="Descifrar" aria-label="Descifrar">←</button>
     </div>
-    <div class="side secret"><label for="code">Lengua familiar (texto cifrado)</label><textarea id="code" spellcheck="false" placeholder="Pegue aquí un mensaje recibido…"></textarea></div>
+    <div class="side secret"><label for="code">Lengua (texto cifrado)</label><textarea id="code" spellcheck="false" placeholder="Pegue aquí un mensaje recibido…"></textarea></div>
   </div>
   <div class="status" id="st" role="status"></div>
   <div class="actions">
@@ -83,7 +83,7 @@ button:disabled{opacity:.5;cursor:wait}
 <div>
 <h2>Cómo usarla</h2>
 <ol>
-<li>Pulse <b>Generar clave</b> una sola vez. Apréndanla en familia, en persona, y anótenla solo en papel.</li>
+<li>Pulse <b>Generar clave</b> una sola vez. Apréndala en persona y anótela solo en papel.</li>
 <li>Para enviar: escriba el mensaje, pulse <b>→</b> y copie el texto cifrado a WhatsApp, correo o SMS.</li>
 <li>Para leer: pegue el texto recibido a la derecha y pulse <b>←</b>. En Android también puede compartir el mensaje desde WhatsApp directo a Lengua.</li>
 <li>Cada vez que cifre el mismo mensaje sale distinto. Es normal y es parte de la seguridad.</li>
@@ -125,10 +125,10 @@ const $=id=>document.getElementById(id);
 const key=$('key'),plain=$('plain'),code=$('code'),st=$('st'),seal=$('seal');
 const say=(m,c)=>{st.textContent=m;st.className='status'+(c?' '+c:'');};
 const busy=on=>{for(const b of document.querySelectorAll('button'))b.disabled=on;seal.classList.toggle('spin',on);};
-const need=()=>{if(!key.value.trim()){say('Primero escriba la clave familiar.','err');key.focus();return false;}return true;};
+const need=()=>{if(!key.value.trim()){say('Primero escriba la clave.','err');key.focus();return false;}return true;};
 $('enc').addEventListener('click',async()=>{if(!need())return;if(!plain.value.trim()){say('Escriba un mensaje para cifrar.','err');return;}busy(true);say('Cifrando…');try{code.value=await encryptText(key.value,plain.value);say('Listo. Copie el texto de la derecha y envíelo.','ok');}catch(e){say('No se pudo cifrar: '+e.message,'err');}busy(false);});
 $('dec').addEventListener('click',async()=>{if(!need())return;if(!code.value.trim()){say('Pegue el mensaje cifrado a la derecha.','err');return;}busy(true);say('Descifrando…');try{plain.value=await decryptText(key.value,code.value);say('Mensaje descifrado y verificado: nadie lo alteró.','ok');}catch(e){say(e.message,'err');}busy(false);});
-$('gen').addEventListener('click',()=>{key.value=genPass();key.type='text';$('show').textContent='Ocultar';say('Clave nueva generada. Apréndanla en persona y luego pulse Ocultar.','ok');});
+$('gen').addEventListener('click',()=>{key.value=genPass();key.type='text';$('show').textContent='Ocultar';say('Clave nueva generada. Apréndala en persona y luego pulse Ocultar.','ok');});
 $('show').addEventListener('click',()=>{const h=key.type==='password';key.type=h?'text':'password';$('show').textContent=h?'Ocultar':'Ver';});
 $('cpy').addEventListener('click',async()=>{if(!code.value.trim()){say('No hay texto cifrado para copiar.','err');return;}try{await navigator.clipboard.writeText(code.value);say('Copiado.','ok');}catch(e){code.select();say('Seleccionado: cópielo manualmente.');}});
 $('clr').addEventListener('click',()=>{plain.value='';code.value='';key.value='';key.type='password';$('show').textContent='Ver';say('Todo borrado de la pantalla.');});
